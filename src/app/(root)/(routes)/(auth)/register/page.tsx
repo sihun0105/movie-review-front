@@ -1,13 +1,17 @@
 import { RegisterFormProvider } from '@/components/form/auth/register/hook/register-form-context'
 import { MultiStepRegisterForm } from '@/components/form/auth/register/multi-step-register-form'
-import { FunctionComponent } from 'react'
+import { safeAuthReturnPath } from '@/lib/auth-return-path'
 
-interface PageProps {}
+interface PageProps {
+  searchParams?: { callbackUrl?: string | string[] }
+}
 
-const Page: FunctionComponent<PageProps> = ({}) => {
+const Page = ({ searchParams }: PageProps) => {
+  const rawCallback = searchParams?.callbackUrl
+  const callbackUrl = safeAuthReturnPath(typeof rawCallback === 'string' ? rawCallback : null)
   return (
     <RegisterFormProvider>
-      <MultiStepRegisterForm />
+      <MultiStepRegisterForm callbackUrl={callbackUrl} />
     </RegisterFormProvider>
   )
 }

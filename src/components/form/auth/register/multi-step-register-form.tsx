@@ -2,6 +2,7 @@
 
 import { Form } from '@/components/ui/form'
 import { useAppToast } from '@/hooks/use-app-toast'
+import { authReturnHref, safeAuthReturnPath } from '@/lib/auth-return-path'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { FunctionComponent, useMemo, useState } from 'react'
@@ -41,7 +42,7 @@ const StepDots = ({ step }: { step: number }) => (
   </div>
 )
 
-const MultiStepRegisterForm: FunctionComponent = () => {
+const MultiStepRegisterForm: FunctionComponent<{ callbackUrl: string }> = ({ callbackUrl }) => {
   const { showToast } = useAppToast()
   const { form, onSubmit, emailValidationState, nicknameValidationState } =
     useRegisterFormContext()
@@ -114,16 +115,15 @@ const MultiStepRegisterForm: FunctionComponent = () => {
           userId: data.userId,
           password: data.password,
           redirect: false,
-          callbackUrl: '/',
-        })
+          callbackUrl,
+        }).catch(() => undefined)
 
-        if (result?.error) {
-          router.push('/login')
+        if (!result?.ok || result.error) {
+          router.push(authReturnHref('/login', callbackUrl))
           return
         }
-
         form.reset()
-        window.location.href = result?.url || '/'
+        window.location.href = safeAuthReturnPath(result.url ?? callbackUrl, window.location.origin)
       },
       (err: string) => showToast(err, 3000),
     )
