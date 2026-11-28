@@ -232,6 +232,9 @@ const AppBackEndApiEndpoint = {
   getUnreadNotificationCount: () => {
     return `${_base}/notifications/unread-count`
   },
+  movieMatchAlert: (movieCd: number) => {
+    return `${_base}/notifications/movie-alerts/${movieCd}`
+  },
   markNotificationRead: (id: string) => {
     return `${_base}/notifications/${id}/read`
   },

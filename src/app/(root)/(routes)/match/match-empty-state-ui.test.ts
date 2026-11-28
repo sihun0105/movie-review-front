@@ -13,6 +13,6 @@ const source = fs.readFileSync(
 describe('match empty state UI', () => {
   it('offers a create action that keeps the selected movie', () => {
     expect(source).toContain('매치 만들기')
-    expect(source).toContain('buildNewMatchHref(movieTitle)')
+    expect(source).toContain('buildNewMatchHref(movieTitle, movieCd)')
   })
 })
