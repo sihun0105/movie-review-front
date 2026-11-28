@@ -1,22 +1,10 @@
 'use client'
 
+import { safeAuthReturnPath } from '@/lib/auth-return-path'
 import { signIn } from 'next-auth/react'
-import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
-function toRelativePath(url: string): string {
-  try {
-    const { pathname, search, hash } = new URL(url)
-    return pathname + search + hash
-  } catch {
-    return url.startsWith('/') ? url : '/'
-  }
-}
-
-export function DmLoginForm() {
-  const searchParams = useSearchParams()
-  const rawCallback = searchParams?.get('callbackUrl') ?? '/'
-  const callbackUrl = toRelativePath(rawCallback)
+export function DmLoginForm({ callbackUrl }: { callbackUrl: string }) {
   const [userId, setUserId] = useState('')
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -42,7 +30,9 @@ export function DmLoginForm() {
       }
       // router.push는 클라이언트 사이드 네비게이션이라 방금 설정된 세션 쿠키가
       // 미들웨어에 전파되기 전에 실행될 수 있음 → 풀 페이지 로드로 강제
-      window.location.href = res?.url ? toRelativePath(res.url) : callbackUrl
+      window.location.href = res?.url
+        ? safeAuthReturnPath(res.url, window.location.origin)
+        : callbackUrl
     } catch {
       setIsSubmitting(false)
       setError('로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')
