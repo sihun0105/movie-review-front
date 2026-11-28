@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { FunctionComponent } from 'react'
+import { parseMovieCode } from '@/lib/match-movie-url'
 import { NewMatchContainer } from './components/new-match-container'
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 interface PageProps {
   searchParams?: {
     movieTitle?: string
+    movieCd?: string | string[]
   }
 }
 
@@ -30,7 +32,7 @@ const Page: FunctionComponent<PageProps> = ({ searchParams }) => {
 
   return (
     <div className="min-h-page bg-background px-5 py-5 text-foreground">
-      <NewMatchContainer movieTitle={movieTitle} />
+      <NewMatchContainer movieTitle={movieTitle} movieCd={parseMovieCode(searchParams?.movieCd)} />
     </div>
   )
 }

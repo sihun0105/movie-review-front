@@ -4,12 +4,15 @@ import { FunctionComponent, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { DmMatchTicket } from '@/components/dm'
 import { MatchApplyDialog } from '@/components/app/match-apply-dialog'
+import { MovieMatchAlertButton } from '@/components/dm/movie-match-alert-button'
+import { movieMatchHref } from '@/lib/match-movie-url'
 import { cn, getMatchScheduleStatus } from '@/lib/utils'
 import type { MatchPostFilter } from '../hooks'
 import { buildNewMatchHref } from '../match-navigation'
 
 interface MatchListSectionProps {
   movieTitle?: string
+  movieCd?: number
   matchPosts: any[]
   isLoading: boolean
   hasMore: boolean
@@ -32,6 +35,7 @@ const FILTERS: { key: MatchPostFilter; label: string }[] = [
 
 const MatchListSection: FunctionComponent<MatchListSectionProps> = ({
   movieTitle,
+  movieCd,
   matchPosts,
   isLoading,
   hasMore,
@@ -117,11 +121,18 @@ const MatchListSection: FunctionComponent<MatchListSectionProps> = ({
           <p className="text-[14px]">{emptyTitle}</p>
           <p className="mt-1 text-[12px]">{emptySub}</p>
           <Link
-            href={buildNewMatchHref(movieTitle)}
+            href={buildNewMatchHref(movieTitle, movieCd)}
             className="mt-5 inline-flex h-10 items-center rounded-md bg-primary px-5 text-[13px] font-medium text-primary-foreground"
           >
             매치 만들기
           </Link>
+          {movieCd && filter !== 'mine' && (
+            <MovieMatchAlertButton
+              movieCd={movieCd}
+              returnTo={movieMatchHref('/match', movieTitle, movieCd)}
+              className="mx-auto mt-2 block w-fit"
+            />
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-3 px-4 py-2">

@@ -1,7 +1,9 @@
 'use client'
 
 import { Movie } from '@/modules/movie/movie.entity'
+import { movieMatchHref, parseMovieCode } from '@/lib/match-movie-url'
 import Link from 'next/link'
+import { MovieMatchAlertButton } from './movie-match-alert-button'
 import { Poster } from './poster'
 import { paletteForMovie } from './poster-palette'
 import { PosterPreviewDialog } from './poster-preview-dialog'
@@ -27,7 +29,8 @@ export function DmMovieDetail({
   const palette = paletteForMovie(movie.id, movie.title)
   const rating = averageScore ?? movie.averageScore ?? 0
   const reviews = scoreCount ?? movie.scoreCount ?? 0
-  const matchHref = `/match?movieTitle=${encodeURIComponent(movie.title)}`
+  const movieCd = parseMovieCode(String(movie.id))
+  const matchHref = movieMatchHref('/match', movie.title, movieCd)
   const shouldShowRank = movie.isRanked && movie.rank > 0
   const director = movie.director?.trim()
   const genres =
@@ -118,6 +121,9 @@ export function DmMovieDetail({
             같이 볼 사람 찾기
           </Link>
         </div>
+        {movieCd && (
+          <MovieMatchAlertButton movieCd={movieCd} returnTo={`/movie/${movieCd}`} className="mt-2 w-full" />
+        )}
 
         {/* 시놉시스 */}
         {movie.plot && (

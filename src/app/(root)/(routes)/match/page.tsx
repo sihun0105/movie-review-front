@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import { FunctionComponent } from 'react'
 import { MatchContainer } from './components/match-container'
 import { MatchPostRepository } from '@/modules/match/match-post-repository'
+import { parseMovieCode } from '@/lib/match-movie-url'
 import { getMatchPostFilter } from './match-filter-url'
 
 export const dynamic = 'force-dynamic'
@@ -11,6 +12,7 @@ const SITE_URL = 'https://bollae.kr'
 interface PageProps {
   searchParams?: {
     movieTitle?: string
+    movieCd?: string | string[]
     filter?: string
   }
 }
@@ -56,6 +58,7 @@ export function generateMetadata({ searchParams }: PageProps): Metadata {
 
 const Page: FunctionComponent<PageProps> = async ({ searchParams }) => {
   const movieTitle = searchParams?.movieTitle?.trim() || undefined
+  const movieCd = movieTitle ? parseMovieCode(searchParams?.movieCd) : undefined
   const filter = getMatchPostFilter(searchParams?.filter ?? null)
   const initialData =
     filter === 'mine'
@@ -67,7 +70,7 @@ const Page: FunctionComponent<PageProps> = async ({ searchParams }) => {
 
   return (
     <main className="min-h-page bg-background pb-5 text-foreground">
-      <MatchContainer movieTitle={movieTitle} initialData={initialData} />
+      <MatchContainer movieTitle={movieTitle} movieCd={movieCd} initialData={initialData} />
     </main>
   )
 }
