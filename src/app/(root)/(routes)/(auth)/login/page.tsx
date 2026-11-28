@@ -2,6 +2,7 @@
 
 import { DmLoginForm } from '@/components/dm'
 import { AppPath } from '@/config/app-path'
+import { authReturnHref, safeAuthReturnPath } from '@/lib/auth-return-path'
 import { signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -10,15 +11,7 @@ import { FunctionComponent, useState } from 'react'
 const Page: FunctionComponent = () => {
   const searchParams = useSearchParams()
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
-  const rawCallback = searchParams?.get('callbackUrl') ?? AppPath.home()
-  const callbackUrl = (() => {
-    try {
-      const { pathname, search, hash } = new URL(rawCallback)
-      return pathname + search + hash
-    } catch {
-      return rawCallback.startsWith('/') ? rawCallback : AppPath.home()
-    }
-  })()
+  const callbackUrl = safeAuthReturnPath(searchParams?.get('callbackUrl'))
 
   const handleGoogleSignIn = async () => {
     if (isGoogleSubmitting) return
@@ -36,7 +29,7 @@ const Page: FunctionComponent = () => {
       <h2 className="mb-1.5 text-[22px] font-semibold tracking-tight text-foreground">로그인</h2>
       <p className="mb-6 text-[13px] text-muted-foreground">이메일과 비밀번호를 입력하세요</p>
 
-      <DmLoginForm />
+      <DmLoginForm callbackUrl={callbackUrl} />
 
       <div className="relative z-30 mt-5 space-y-2 text-center">
         <div>
@@ -46,7 +39,7 @@ const Page: FunctionComponent = () => {
         </div>
         <div>
           <span className="text-[13px] text-muted-foreground">아직 계정이 없으신가요? </span>
-          <Link href={AppPath.register()} className="text-[13px] font-medium text-foreground hover:underline">
+          <Link href={authReturnHref('/register', callbackUrl)} className="text-[13px] font-medium text-foreground hover:underline">
             회원가입
           </Link>
         </div>

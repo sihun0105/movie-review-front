@@ -9,12 +9,15 @@ const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
 function typeLabel(type: string) {
   if (type === 'match_apply') return '매칭 신청'
+  if (type === 'movie_match_new') return '새 영화 매칭'
   if (type === 'chat_message') return '채팅'
   return '알림'
 }
 
 function typeHref(item: NotificationItem) {
-  if (item.type === 'match_apply' && item.targetId) return `/match/${item.targetId}`
+  if ((item.type === 'match_apply' || item.type === 'movie_match_new') && item.targetId) {
+    return `/match/${encodeURIComponent(item.targetId)}`
+  }
   if (item.type === 'chat_message' && item.targetId) return `/chat`
   return null
 }

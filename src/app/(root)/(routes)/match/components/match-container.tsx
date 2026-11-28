@@ -18,11 +18,13 @@ import {
 
 interface MatchContainerProps {
   movieTitle?: string
+  movieCd?: number
   initialData?: MatchPostResponse
 }
 
 export const MatchContainer = ({
   movieTitle,
+  movieCd,
   initialData,
 }: MatchContainerProps) => {
   const { data: session, status } = useSession()
@@ -115,10 +117,11 @@ export const MatchContainer = ({
 
   return (
     <>
-      <MatchHeaderSection movieTitle={movieTitle} />
+      <MatchHeaderSection movieTitle={movieTitle} movieCd={movieCd} />
 
       <MatchListSection
         movieTitle={movieTitle}
+        movieCd={movieCd}
         matchPosts={matchPosts}
         isLoading={isLoadingPosts && !initialData && matchPosts.length === 0}
         hasMore={hasMore}

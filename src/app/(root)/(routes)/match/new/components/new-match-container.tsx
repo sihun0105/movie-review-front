@@ -3,25 +3,26 @@
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/hooks/use-toast'
 import { CreateMatchPostRequest } from '@/lib/type'
+import { movieMatchHref } from '@/lib/match-movie-url'
 import { useCreateMatch } from '../../hooks'
 import { MatchFormSection } from '../../sections/match-form-section'
 
 interface NewMatchContainerProps {
   movieTitle?: string
+  movieCd?: number
 }
 
-const NewMatchContainer = ({ movieTitle }: NewMatchContainerProps) => {
+const NewMatchContainer = ({ movieTitle, movieCd }: NewMatchContainerProps) => {
   const router = useRouter()
-  const matchListHref = movieTitle
-    ? `/match?movieTitle=${encodeURIComponent(movieTitle)}`
-    : '/match'
+  const matchListHref = movieMatchHref('/match', movieTitle, movieCd)
   const { toast } = useToast()
   const { createMatch } = useCreateMatch()
 
   // 매치 생성
   const handleCreateMatch = async (data: CreateMatchPostRequest) => {
     try {
-      await createMatch(data)
+      const selectedMovie = movieCd && data.movieTitle.trim() === movieTitle
+      await createMatch(selectedMovie ? { ...data, movieCd } : data)
       toast({
         title: '성공',
         description: '매치가 성공적으로 등록되었습니다.',

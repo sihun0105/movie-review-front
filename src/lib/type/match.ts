@@ -53,6 +53,7 @@ export interface CreateMatchPostRequest {
   title: string
   content: string
   movieTitle: string
+  movieCd?: number
   theaterName: string
   showTime: string
   maxParticipants: number

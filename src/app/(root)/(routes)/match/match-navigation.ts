@@ -1,5 +1,5 @@
-export function buildNewMatchHref(movieTitle?: string) {
-  return movieTitle
-    ? `/match/new?movieTitle=${encodeURIComponent(movieTitle)}`
-    : '/match/new'
+import { movieMatchHref } from '@/lib/match-movie-url'
+
+export function buildNewMatchHref(movieTitle?: string, movieCd?: number) {
+  return movieMatchHref('/match/new', movieTitle, movieCd)
 }
